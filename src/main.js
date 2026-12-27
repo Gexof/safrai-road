@@ -21,6 +21,7 @@ import { updateWeather } from "./weather.js";
 import { createHud } from "./hud.js";
 import { createControls } from "./controls.js";
 import { createAudio } from "./audio.js";
+import { createDirt } from "./dirt.js";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.localClippingEnabled = true;
@@ -275,6 +276,7 @@ const clock = new THREE.Clock(),
   hudUi = createHud(),
   controls = createControls({ car }),
   audio = createAudio(),
+  dirt = createDirt(scene, car, body),
   seat = new THREE.Vector3(),
   sunDir = new THREE.Vector3();
 const eye = new THREE.Vector3(-0.34, 1.36, 0.15),
@@ -360,6 +362,7 @@ renderer.setAnimationLoop(() => {
     d.position.y = Math.sin(t) * 3 - 1;
     d.rotation.x = -Math.cos(t) * 0.8;
   });
+  dirt.update(dt, speed);
   audio.update(dt, {
     me,
     car,
