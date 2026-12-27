@@ -129,5 +129,6 @@ export function createWipers(car) {
     else if (phase) phase = phase + dt / 1.2 >= 1 ? 0 : phase + dt / 1.2; // يكمل ويرجع مكانه
     const angle = (SWEEP * (1 - Math.cos(phase * Math.PI * 2))) / 2;
     for (const b of blades) b.group.quaternion.setFromAxisAngle(axis, b.sign * angle);
+    return phase; // عشان الصوت يمشي على نفس توقيت الريشة
   };
 }

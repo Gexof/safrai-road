@@ -37,7 +37,7 @@ export function createControls({ car }) {
   return {
     state,
     update(dt) {
-      wipe(dt, state.wipers);
+      state.wiperPhase = wipe(dt, state.wipers) ?? 0;
       if (state.starting > 0 && (state.starting -= dt) <= 0) {
         state.starting = 0;
         state.engine = true;

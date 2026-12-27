@@ -12,3 +12,5 @@ horn.snd: generated in code for this game
 steps.snd: clip derived from Fotsteg p\xe5 asfalt.wav (http://www.freesound.org/people/Ryding/sounds/94343/) by Ryding [CC0]
 water.snd: clip derived from Pouring water 1 (http://www.freesound.org/people/DSPena/sounds/168868/) by DSPena [CC0]
 start.snd: "carEngineStart.wav" by davidbain (https://freesound.org/people/davidbain/sounds/209864/), CC BY 4.0, trimmed and edited
+switch.snd: switch_01 from "100 CC0 SFX" (OpenGameArt), CC0
+wiper.snd, wiper-fast.snd: "car windshield wipers seamless loop 2 slow squeaky.wav" by RutgerMuller (https://freesound.org/people/RutgerMuller/sounds/50903/), trimmed and time-adjusted

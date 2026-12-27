@@ -371,6 +371,7 @@ renderer.setAnimationLoop(() => {
     engine: controls.state.engine,
     starting: controls.state.starting > 0,
     wipers: controls.state.wipers,
+    wiperPhase: controls.state.wiperPhase,
     gas: driving && f !== 0,
     moving: f !== 0 || r !== 0,
   });

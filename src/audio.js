@@ -6,7 +6,9 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 export function createAudio() {
   let ac, master, noise, engines, loops, pickEngine = 0;
-  let muted = false, honking = false, wasDriving = false, wiper = 0;
+  let muted = false, honking = false, wasDriving = false, lastPhase = 0;
+  const wiperBufs = [];
+  let switchBuf;
   let wasStarting = false, starter = null, startBuf;
 
   const gain = (v = 0, to = master) => {
@@ -73,6 +75,18 @@ export function createAudio() {
       .then((b) => ac.decodeAudioData(b))
       .then((b) => (startBuf = b))
       .catch((err) => console.warn("sound failed: start | " + err.message));
+    fetch("/sounds/switch.snd")
+      .then((r) => r.arrayBuffer())
+      .then((b) => ac.decodeAudioData(b))
+      .then((b) => (switchBuf = b))
+      .catch((err) => console.warn("sound failed: switch | " + err.message));
+    ["wiper", "wiper-fast"].forEach((name, i) =>
+      fetch(`/sounds/${name}.snd`)
+        .then((r) => r.arrayBuffer())
+        .then((b) => ac.decodeAudioData(b))
+        .then((b) => (wiperBufs[i] = b))
+        .catch((err) => console.warn("sound failed: " + name + " | " + err.message)),
+    );
     loops = {
       wind: noiseLoop("lowpass", 500),
       rain: sample("rain").gain,
@@ -95,6 +109,13 @@ export function createAudio() {
       master.gain.value = muted ? 0 : 0.7;
     }
     if (e.code === "KeyH") honking = true;
+    // تكّة زرار النور
+    if (e.code === "KeyL" && !e.repeat && switchBuf) {
+      const click = ac.createBufferSource();
+      click.buffer = switchBuf;
+      click.connect(gain(0.8));
+      click.start();
+    }
     if (e.code === "KeyN" && !e.repeat) pickEngine = (pickEngine + 1) % 3;
   });
   addEventListener("keyup", (e) => e.code === "KeyH" && (honking = false));
@@ -146,10 +167,16 @@ export function createAudio() {
       set(loops.fire, s.tent.visible ? clamp(1 - fire / 18) * 0.6 : 0);
       set(loops.steps, !s.driving && s.moving ? 0.5 : 0);
       set(loops.horn, honking && s.driving ? 0.6 : 0);
-      // المساحات
-      if (s.wipers && (wiper -= dt) < 0) {
-        wiper = s.wipers === 2 ? 0.55 : 1.1;
-        if (s.driving) burst("bandpass", 1400, 0.25, 0.12);
+      // المساحات: تسجيل دورة كاملة مع كل رايح جاي للريشة
+      const phase = s.wiperPhase ?? 0;
+      const newCycle = phase > 0 && (lastPhase === 0 || phase < lastPhase);
+      lastPhase = phase;
+      const buf = wiperBufs[s.wipers - 1];
+      if (s.wipers && newCycle && buf) {
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        src.connect(gain(0.7 * heard));
+        src.start();
       }
     },
   };
