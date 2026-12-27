@@ -132,17 +132,17 @@ export function createAudio() {
 
       // الموتور: ٤ نقلات وهمية، والسرعة بتغيّر سرعة تشغيل التسجيل
       const gear = Math.min(3, Math.floor(v / 6.5));
-      const rate = 0.8 + (v - gear * 6.5) * 0.08 + gear * 0.07 + (s.gas ? 0.08 : 0);
+      const rate = 1 + (v - gear * 6.5) * 0.06 + gear * 0.07 + (s.gas ? 0.05 : 0); // 1 = نفس طبقة صوت التشغيل
       engines.forEach((e, i) => {
         set(e.rate, rate);
-        set(e.gain, on && i === pickEngine ? (s.gas ? 0.5 : 0.3) * heard : 0);
+        set(e.gain, on && i === pickEngine ? (s.gas ? 0.65 : 0.5) * heard : 0);
       });
 
       // التشغيل: المارش وبعده قومة الموتور
       if (s.starting && !wasStarting && startBuf) {
         starter = ac.createBufferSource();
         starter.buffer = startBuf;
-        starter.connect(gain(0.6 * heard));
+        starter.connect(gain(0.5 * heard));
         starter.start();
       }
       // لو اللاعب لغى التشغيل نوقف الصوت
