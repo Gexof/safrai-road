@@ -65,6 +65,21 @@ function glassNormal(root) {
   return sum.lengthSq() > 0 ? sum.normalize() : new THREE.Vector3(0, 0.45, 0.89).normalize();
 }
 
+// أوطى نقطة في الإزاز الأمامي قريب من x
+function glassBottom(root, x) {
+  let low = null;
+  const v = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh || !/glass|windscreen|windshield/i.test(o.material?.name)) return;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      if (v.z > 0.55 && Math.abs(v.x - x) < 0.15 && v.y > 1 && (low === null || v.y < low)) low = v.y;
+    }
+  });
+  return low;
+}
+
 export function createWipers(car) {
   let blades = null, axis = null, phase = 0;
 
@@ -97,7 +112,11 @@ export function createWipers(car) {
       const down = new THREE.Vector3().crossVectors(axis, along).normalize();
       if (down.y > 0) down.negate();
       // المحور تحت الإزاز وجوّه شوية من طرف الريشة، عشان الدراع يطلع من الكبوت
-      const pivot = end.clone().addScaledVector(along, 0.06).addScaledVector(down, 0.075);
+      // ننزل بالمحور لحد تحت حافة الإزاز السفلية، عشان الدراع يطلع من الكبوت
+      const start = end.clone().addScaledVector(along, 0.06);
+      const bottom = glassBottom(mesh.parent, start.x);
+      const drop = bottom === null ? 0.14 : Math.max(0.075, (start.y - bottom + 0.008) / -down.y);
+      const pivot = start.addScaledVector(down, drop);
       const group = new THREE.Group();
       group.position.copy(pivot);
       const blade = new THREE.Mesh(g, mat);
@@ -115,7 +134,8 @@ export function createWipers(car) {
       arm.position.copy(tip).multiplyScalar(0.5);
       arm.lookAt(tip.clone().multiplyScalar(2));
       g.translate(-pivot.x, -pivot.y, -pivot.z);
-      group.add(blade, arm);
+      const hub = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 12), mat);
+      group.add(blade, arm, hub);
       mesh.add(group);
       // الإشارة اللي تخلي الطرف يطلع لفوق
       const sign = new THREE.Vector3().crossVectors(axis, along).y > 0 ? 1 : -1;

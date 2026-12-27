@@ -158,7 +158,7 @@ export function createAudio() {
       set(loops.wind, 0.03 + (s.driving ? v * 0.006 : 0));
       set(loops.rain, rain * (s.driving ? 0.35 : 0.55));
       const waves = 0.8 + 0.2 * Math.sin(t * 0.8);
-      set(loops.sea, clamp((-s.me.x - 150) / 120) * 0.45 * waves);
+      set(loops.sea, clamp((-s.me.x - 40) / 100) * 0.45 * waves);
       set(loops.river, clamp(1 - segDist(s.me.x, s.me.z, river) / 45) * 0.2);
       const quiet = rain < 0.2 ? (s.driving ? 0.4 : 1) : 0;
       set(loops.birds, day ? 0.2 * quiet : 0);
