@@ -20,6 +20,7 @@ import { createCharacter, updateCharacter } from "./character.js";
 import { updateWeather } from "./weather.js";
 import { createHud } from "./hud.js";
 import { createControls } from "./controls.js";
+import { createAudio } from "./audio.js";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.localClippingEnabled = true;
@@ -273,6 +274,7 @@ const gfx = createGfx({
 const clock = new THREE.Clock(),
   hudUi = createHud(),
   controls = createControls({ car }),
+  audio = createAudio(),
   seat = new THREE.Vector3(),
   sunDir = new THREE.Vector3();
 const eye = new THREE.Vector3(-0.34, 1.36, 0.15),
@@ -291,7 +293,7 @@ renderer.setAnimationLoop(() => {
 
   rig?.update(dt, speed, physics.steer);
   controls.update(dt);
-  if (driving && f && !controls.state.engine) say("Press K to start the engine");
+  if (driving && f && !controls.state.engine && !controls.state.starting) say("Press K to start the engine");
 
   if (driving) {
     fuel = Math.max(0, fuel - Math.abs(speed) * dt * 0.006);
@@ -357,6 +359,20 @@ renderer.setAnimationLoop(() => {
     const t = clock.elapsedTime * 1.5 + i;
     d.position.y = Math.sin(t) * 3 - 1;
     d.rotation.x = -Math.cos(t) * 0.8;
+  });
+  audio.update(dt, {
+    me,
+    car,
+    tent,
+    speed,
+    driving,
+    time,
+    fuel,
+    engine: controls.state.engine,
+    starting: controls.state.starting > 0,
+    wipers: controls.state.wipers,
+    gas: driving && f !== 0,
+    moving: f !== 0 || r !== 0,
   });
   hudUi.update({
     me,

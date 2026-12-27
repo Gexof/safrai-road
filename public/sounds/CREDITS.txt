@@ -1,0 +1,14 @@
+Sounds from ESC-50 (https://github.com/karolpiczak/ESC-50), trimmed, looped and volume-adjusted.
+
+engine.snd: clip derived from Diesel-drive2.wav (http://www.freesound.org/people/fastson/sounds/243773/) by fastson [CC0]
+engine2.snd: clip derived from Car Engine Idling.wav (http://www.freesound.org/people/jpkweli/sounds/154758/) by jpkweli [CC0]
+engine3.snd: clip derived from Motorbike Idling.wav (http://www.freesound.org/people/lmbubec/sounds/119455/) by lmbubec [CC0]
+rain.snd: clip derived from rain_session_27sec_2006.wav (http://www.freesound.org/people/vibe_crc/sounds/50060/) by vibe_crc [CC0]
+sea.snd: clip derived from CFX-20130331-UK-DorsetSeaBeach02.wav (http://www.freesound.org/people/Carlvus/sounds/182613/) by Carlvus [CC0]
+crickets.snd: clip derived from crickets (http://www.freesound.org/people/FreethinkerAnon/sounds/129678/) by FreethinkerAnon [CC0]
+birds.snd: clip derived from binaural-birds-06-05-2013.flac (http://www.freesound.org/people/dwareing/sounds/187769/) by dwareing [CC0]
+fire.snd: clip derived from burning-fire-steam.wav (http://www.freesound.org/people/laribum/sounds/213802/) by laribum [CC0]
+horn.snd: generated in code for this game
+steps.snd: clip derived from Fotsteg p\xe5 asfalt.wav (http://www.freesound.org/people/Ryding/sounds/94343/) by Ryding [CC0]
+water.snd: clip derived from Pouring water 1 (http://www.freesound.org/people/DSPena/sounds/168868/) by DSPena [CC0]
+start.snd: "carEngineStart.wav" by davidbain (https://freesound.org/people/davidbain/sounds/209864/), CC BY 4.0, trimmed and edited

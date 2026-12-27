@@ -13,7 +13,8 @@ import { createWipers } from "./wipers.js";
 // wipers: 0|1|2 }.
 
 export function createControls({ car }) {
-  const state = { lights: 0, engine: false, wipers: 0 };
+  const state = { lights: 0, engine: false, wipers: 0, starting: 0 };
+  const CRANK = 2.2; // ثواني المارش قبل ما الموتور يقوم
 
   // النور نفسه في atmosphere.js (من فوانيس الموديل)، وهنا الزرار بس
 
@@ -25,7 +26,9 @@ export function createControls({ car }) {
     if (e.code === "KeyL") {
       state.lights = (state.lights + 1) % 3;
     } else if (e.code === "KeyK") {
-      state.engine = !state.engine;
+      // دوسة أثناء المارش بتلغي التشغيل
+      if (state.engine) state.engine = false;
+      else state.starting = state.starting > 0 ? 0 : CRANK;
     } else if (e.code === "KeyJ") {
       state.wipers = (state.wipers + 1) % 3;
     }
@@ -35,6 +38,10 @@ export function createControls({ car }) {
     state,
     update(dt) {
       wipe(dt, state.wipers);
+      if (state.starting > 0 && (state.starting -= dt) <= 0) {
+        state.starting = 0;
+        state.engine = true;
+      }
     },
   };
 }
