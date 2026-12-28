@@ -118,6 +118,12 @@ export function applyTerrain(mesh, tracks) {
         col = mix(two(tSand, vPos.xz), col, smoothstep(0.9, 2.4 + 1.0 * smoothstep(-70.0, -130.0, vPos.x), vPos.y + (patchy - 0.5)));
         col *= 0.85 + 0.3 * noise(vPos.xz * 0.008);
         col = mix(col, two(tDirt, vPos.xz) * 1.15, vTrack * smoothstep(0.2, 0.7, vTrack + patchy - 0.4));
+        // تنويع على كذا مقاس، وبقع تراب ناشف بين العشب
+        float big = noise(vPos.xz * 0.021 + 11.0), mid = noise(vPos.xz * 0.11 + 3.0), fine = noise(vPos.xz * 1.6);
+        float grassy = (1.0 - smoothstep(0.1, 0.25, slope)) * smoothstep(1.8, 3.0, vPos.y) * (1.0 - smoothstep(45.0, 60.0, vPos.y));
+        col = mix(col, col * vec3(1.28, 1.08, 0.66), smoothstep(0.45, 0.75, big) * grassy);
+        col = mix(col, two(tDirt, vPos.xz * 2.3) * vec3(1.15, 1.02, 0.85), smoothstep(0.62, 0.8, mid * 0.7 + fine * 0.3) * grassy * 0.85);
+        col *= 0.84 + 0.2 * mid + 0.14 * fine;
         diffuseColor.rgb *= col;`,
       );
   };

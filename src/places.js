@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { road, branches, allRoadPoints, groundAt, COAST_Z } from "./world.js";
 import { river, segDist } from "./network.js";
 import { materials, mat, add, box, cyl, prism, tent, campfire, bench, cabin } from "./kit.js";
-import { grass, createLife, clump, swayMaterial } from "./life.js";
+import { createLife, clump, swayMaterial } from "./life.js";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const roadGap = (x, z) => allRoadPoints.reduce((d, p) => Math.min(d, (p.x - x) ** 2 + (p.z - z) ** 2), 1e9) ** 0.5;
@@ -184,35 +184,6 @@ export function createPlaces(scene) {
     last = top;
   }
 
-  // حافة زلط بين الأسفلت والنجيلة
-  const tex = M.gravel.map;
-  for (const [path, half] of [[road, 5], ...branches.filter((b) => b.type === "asphalt").map((b) => [b.path, b.half])])
-    for (const side of [-1, 1]) {
-      const v = [], uv = [], ix = [];
-      let run = 0;
-      path.forEach((p, i) => {
-        const n = path[Math.min(i + 1, path.length - 1)], m = path[Math.max(i - 1, 0)];
-        const s = new THREE.Vector3(n.z - m.z, 0, m.x - n.x).normalize().multiplyScalar(side);
-        if (i) run += p.distanceTo(path[i - 1]);
-        v.push(p.x + s.x * (half - 0.1), p.y + 0.2, p.z + s.z * (half - 0.1), p.x + s.x * (half + 1.5), p.y + 0.18, p.z + s.z * (half + 1.5));
-        uv.push(0, run / 3, 0.6, run / 3);
-        if (i && segDist(p.x, p.z, river) > 18) {
-          const a = i * 2;
-          ix.push(a - 2, a - 1, a, a - 1, a + 1, a);
-        }
-      });
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
-      g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-      g.setIndex(ix);
-      g.computeVertexNormals();
-      const strip = new THREE.Mesh(g, mat(0xffffff, { map: tex, side: THREE.DoubleSide }));
-      strip.userData.clip = true;
-      strip.receiveShadow = true;
-      scene.add(strip);
-    }
-
-  grass(scene);
   const life = createLife(scene);
 
   return {

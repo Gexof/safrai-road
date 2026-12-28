@@ -20,6 +20,8 @@ import { createCharacter, updateCharacter } from "./character.js";
 import { updateWeather } from "./weather.js";
 import { createHud } from "./hud.js";
 import { createControls } from "./controls.js";
+import { createRoadside } from "./roadside.js";
+import { createPost } from "./post.js";
 import { createAudio } from "./audio.js";
 import { createDirt } from "./dirt.js";
 
@@ -63,13 +65,15 @@ sky.material.uniforms.mieCoefficient.value = 0.004;
 const sun = new THREE.DirectionalLight(0xffffff, 2);
 sun.castShadow = true;
 Object.assign(sun.shadow.camera, {
-  left: -60,
-  right: 60,
-  top: 60,
-  bottom: -60,
+  left: -75,
+  right: 75,
+  top: 75,
+  bottom: -75,
   far: 520,
 });
 sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.05;
 const ambient = new THREE.HemisphereLight(0xcfe6ff, 0x5a4a30, 1);
 scene.add(sky, sun, sun.target, ambient);
 const solid = buildWorld(scene);
@@ -142,6 +146,7 @@ createScenery(scene, renderer, solid[0]).then((s) => {
   places = createRegions(scene);
   net = createRoads(scene, solid.slice(2));
   spots = createPlaces(scene);
+  createRoadside(scene, { branchMeshes: solid.slice(2), clearings: spots.clearings });
   cleanJunctions(scene);
   forest = optimizeInstances(scene, spots.clearings);
   forest.solids.push(...spots.solids);
@@ -204,7 +209,7 @@ let driving = false,
   look = 0,
   pitch = 0,
   fuel = 70,
-  time = 9;
+  time = 16.3; // البداية آخر العصر
 const me = new THREE.Vector3(start.x + 4, 0, start.z);
 yaw = Math.atan2(me.x - car.position.x, me.z - car.position.z);
 const near = (p, r) => Math.hypot(me.x - p.x, me.z - p.z) < r;
@@ -272,6 +277,7 @@ const gfx = createGfx({
   asphalt: solid[1],
 });
 
+const post = createPost(renderer, scene, camera);
 const clock = new THREE.Clock(),
   hudUi = createHud(),
   controls = createControls({ car }),
@@ -339,7 +345,8 @@ renderer.setAnimationLoop(() => {
     });
   }
 
-  time = (time + dt / 20) % 24;
+  // العصر الذهبي بيعدّي أبطأ عشان تلحق تستمتع بيه
+  time = (time + (dt / 20) * (time > 15.5 && time < 17.8 ? 0.2 : 1)) % 24;
   const angle = ((time - 6) / 12) * Math.PI,
     day = THREE.MathUtils.clamp(Math.sin(angle) * 2 + 0.2, 0, 1);
   sunDir.set(Math.cos(angle), Math.sin(angle), 0.3).normalize();
@@ -417,5 +424,5 @@ renderer.setAnimationLoop(() => {
     time,
     dt,
   });
-  renderer.render(scene, camera);
+  post.render(time, clock.elapsedTime);
 });

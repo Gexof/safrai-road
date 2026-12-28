@@ -21,6 +21,7 @@ export function createAtmosphere({ scene, renderer, camera, car }) {
   };
   const mix = (out, key, day, gold) => out.copy(P[key][0]).lerp(P[key][2], day).lerp(P[key][1], gold);
   const dir = new THREE.Vector3(), tmp = new THREE.Color();
+  const amber = C(0xffd9a8), cool = C(0x9db4dc), bounce = C(0xb08550), horizon = C(0xf5cf98), zenith = C(0x6f93c4);
   let lamps = null;
 
   // فوانيس العربية الحقيقية من الموديل
@@ -68,17 +69,27 @@ export function createAtmosphere({ scene, renderer, camera, car }) {
       if (night > 0.6) dir.set(-0.4, 0.75, 0.5); // القمر
       sun.position.copy(dir.normalize()).multiplyScalar(150).add(camera.position);
       sun.target.position.copy(camera.position);
+      // آخر العصر: شمس واطية دافية أقوى بكتير من نور السما
+      const late = step(elev, 0.08, 0.2) * (1 - step(elev, 0.42, 0.7));
       mix(sun.color, "sun", day, gold);
+      sun.color.lerp(amber, late * 0.9);
       sun.intensity = THREE.MathUtils.lerp(2.6 * step(elev, -0.05, 0.35) + gold * 1.6, 0.55, night);
+      sun.intensity += late * 3.2;
       mix(hemi.color, "sky", day, gold * 0.7);
+      hemi.color.lerp(cool, late);
       mix(hemi.groundColor, "gnd", day, gold * 0.6);
-      hemi.intensity = THREE.MathUtils.lerp(1.15, 1.15, night);
-      renderer.toneMappingExposure = THREE.MathUtils.lerp(0.82, 0.9, night) - gold * 0.08;
+      hemi.groundColor.lerp(bounce, late); // ارتداد دافي من الأرض
+      hemi.intensity = THREE.MathUtils.lerp(1.15, 0.85, late);
+      renderer.toneMappingExposure = THREE.MathUtils.lerp(0.82, 0.9, night) - gold * 0.08 + late * 0.14;
       if (dome) {
         mix(dome.material.uniforms.top.value, "top", day, gold * 0.6);
         mix(dome.material.uniforms.low.value, "low", day, gold);
       }
-      scene.fog.color.copy(mix(tmp, "low", day, gold * 0.85));
+      if (dome) {
+        dome.material.uniforms.low.value.lerp(horizon, late * 0.75);
+        dome.material.uniforms.top.value.lerp(zenith, late * 0.5);
+      }
+      scene.fog.color.copy(mix(tmp, "low", day, gold * 0.85)).lerp(horizon, late * 0.65);
       if (!lamps) findLamps();
       if (lamps) {
         const beam = BEAM[lights];
