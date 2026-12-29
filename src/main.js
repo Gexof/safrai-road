@@ -21,6 +21,7 @@ import { updateWeather } from "./weather.js";
 import { createHud } from "./hud.js";
 import { createControls } from "./controls.js";
 import { createMudRoads } from "./mudroads.js";
+import { createDesert } from "./desert.js";
 import { createRoadside } from "./roadside.js";
 import { createPost } from "./post.js";
 import { createAudio } from "./audio.js";
@@ -139,7 +140,7 @@ box(station, 0.3, 5, 0.3, 0xdddddd, 3, 2.5, 0);
 box(station, 0.8, 2, 1, 0xf4f0e6, 0, 1, 0);
 
 let scenery; // بيتحمّل في الخلفية من غير ما يوقّف اللعبة
-let forest, land, places, net, spots, mood;
+let desert, forest, land, places, net, spots, mood;
 const blocked = new Map(); // شجر وصخور بتمنع المشي
 createScenery(scene, renderer, solid[0]).then((s) => {
   scenery = s;
@@ -151,6 +152,9 @@ createScenery(scene, renderer, solid[0]).then((s) => {
   const dirtAt = branches.findIndex((b) => b.type === "dirt");
   const mud = createMudRoads(scene, { dirtMesh: solid[2 + dirtAt], clearings: spots.clearings });
   physics.addStatic(mud.meshes.map((mesh) => ({ mesh }))); // العربية تحس بالأخاديد
+  desert = createDesert(scene);
+  branches.forEach((b, i) => b.type === "sand" && (solid[2 + i].visible = false));
+  physics.addStatic(desert.meshes.map((mesh) => ({ mesh })));
   cleanJunctions(scene);
   forest = optimizeInstances(scene, spots.clearings);
   forest.solids.push(...spots.solids);
@@ -414,6 +418,7 @@ renderer.setAnimationLoop(() => {
     clock.elapsedTime,
     THREE.MathUtils.clamp(Math.sin(angle) * 2 + 0.2, 0, 1),
   );
+  desert?.update(dt, car, speed, THREE.MathUtils.clamp(Math.sin(angle) * 2 + 0.2, 0, 1));
   mood?.update(time, controls.state.lights);
   updateWeather({
     scene,

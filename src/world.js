@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { branchDefs, river, mountains, segDist } from "./network.js";
+import { branchDefs, river, mountains, segDist, desertAt, desertHeight, desertRange } from "./network.js";
 const points = [
   [-55, 850],
   [-80, 770],
@@ -36,7 +36,10 @@ function base(wx, wz) {
   // تلال بعيدة جوه البر، وحفرة البحيرة
   const far = smooth(330, 700, wx) * (14 + 12 * Math.sin(wx * 0.011) * Math.cos(wz * 0.009));
   const lake = -11 * Math.exp(-((wx - 150) ** 2 + (wz - 250) ** 2) / (2 * 34 ** 2));
-  const h = land + hills + mountain + far + lake + mountains(wx, wz);
+  let h = land + hills + mountain + far + lake + mountains(wx, wz);
+  const desert = desertAt(wx, wz);
+  if (desert > 0) h = THREE.MathUtils.lerp(h, desertHeight(wx, wz), desert);
+  h = Math.max(h, desertRange(wx, wz));
   // مجرى النهر: تحت مستوى البحر فالمية تملاه
   const d = segDist(wx, wz, river);
   return d < 34 ? THREE.MathUtils.lerp(Math.min(h, -2.6), h, smooth(9, 34, d)) : h;

@@ -1,7 +1,7 @@
 // حواف الطريق: عشب وزهور، كتف زلط وحصى، تشققات الأسفلت، أخاديد المدقات، وكراكيب الأرض
 import * as THREE from "three";
 import { road, branches, allRoadPoints, groundAt } from "./world.js";
-import { river, segDist } from "./network.js";
+import { river, segDist, desertAt } from "./network.js";
 import { tracks } from "./regions.js";
 import { materials } from "./kit.js";
 import { clump, swayMaterial } from "./life.js";
@@ -102,7 +102,7 @@ function vegetation(scene, edge, open) {
   const petals = [0x8a6fd1, 0xf4f1e6, 0xf2df86].map((c) => new THREE.Color(c));
   const place = (x, z, list, o) => {
     const y = groundAt(x, z);
-    if (y > 2 && y < 55 && edge(x, z) > 1 && open(x, z)) list.push({ x, y: y - 0.03, z, r: rand(0, 6.28), ...o });
+    if (y > 2 && y < 55 && edge(x, z) > 1 && open(x, z) && !desertAt(x, z)) list.push({ x, y: y - 0.03, z, r: rand(0, 6.28), ...o });
   };
   const lines = [[road, 5], ...branches.map((b) => [b.path, b.half]), ...tracks.map((t) => [t.map(([x, z]) => new THREE.Vector3(x, 0, z)), 2])];
   for (const [path, half] of lines)
@@ -295,7 +295,7 @@ function clutter(scene, edge, open) {
   function scatter(x, z, s) {
     for (let k = 0; k < 3; k++) {
       const off = rand(8, 34) * (Math.random() < 0.5 ? -1 : 1), px = x + s.x * off + rand(-2, 2), pz = z + s.z * off + rand(-2, 2), y = groundAt(px, pz);
-      if (y < 2 || y > 55 || edge(px, pz) < 4 || !open(px, pz)) continue;
+      if (y < 2 || y > 55 || edge(px, pz) < 4 || !open(px, pz) || desertAt(px, pz)) continue;
       if (Math.random() < 0.5) twigs.push({ x: px, y: y + 0.03, z: pz, r: rand(0, 6.3), s: rand(0.5, 1.4) });
       else {
         const size = 0.05 + Math.random() ** 2 * 0.18;

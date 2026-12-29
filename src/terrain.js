@@ -124,6 +124,23 @@ export function applyTerrain(mesh, tracks) {
         col = mix(col, col * vec3(1.28, 1.08, 0.66), smoothstep(0.45, 0.75, big) * grassy);
         col = mix(col, two(tDirt, vPos.xz * 2.3) * vec3(1.15, 1.02, 0.85), smoothstep(0.62, 0.8, mid * 0.7 + fine * 0.3) * grassy * 0.85);
         col *= 0.84 + 0.2 * mid + 0.14 * fine;
+        // الصحرا: رمل وحصى، وصخر غامق على التلال، وطبقات في الهضاب
+        float desert = 1.0 - smoothstep(330.0, 470.0, distance(vPos.xz, vec2(700.0, 830.0)));
+        float range = smoothstep(900.0, 1000.0, vPos.x) * smoothstep(300.0, 450.0, vPos.z);
+        desert = max(desert, range);
+        if (desert > 0.0) {
+          float g = dot(two(tSand, vPos.xz * 1.6), vec3(0.333));
+          float blot = noise(vPos.xz * 0.045) * 0.65 + noise(vPos.xz * 0.21) * 0.35;
+          vec3 sand = vec3(0.40, 0.24, 0.12) * (0.55 + g);
+          sand = mix(sand, vec3(0.17, 0.11, 0.07) * (0.6 + g), smoothstep(0.52, 0.68, blot));
+          sand = mix(sand, vec3(0.55, 0.40, 0.24), smoothstep(0.6, 0.8, noise(vPos.xz * 0.012 + 4.0)));
+          float gravel = noise(vPos.xz * 2.7);
+          sand *= 0.78 + 0.44 * gravel;
+          float strata = noise(vec2(vPos.y * 0.33, vPos.x * 0.004));
+          vec3 stone = mix(vec3(0.12, 0.085, 0.065), vec3(0.34, 0.17, 0.09), strata) * (0.6 + rock.g * 1.6);
+          sand = mix(sand, stone, smoothstep(0.035, 0.16, slope + (blot - 0.5) * 0.05));
+          col = mix(col, sand * 0.66, desert);
+        }
         diffuseColor.rgb *= col;`,
       );
   };
