@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { Sky } from "three/addons/objects/Sky.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { buildWorld, height, road, surface } from "./world.js";
+import { buildWorld, height, road, surface, branches } from "./world.js";
 import { applyTerrain } from "./terrain.js";
 import { createPlaces } from "./places.js";
 import { createAtmosphere } from "./atmosphere.js";
@@ -20,6 +20,7 @@ import { createCharacter, updateCharacter } from "./character.js";
 import { updateWeather } from "./weather.js";
 import { createHud } from "./hud.js";
 import { createControls } from "./controls.js";
+import { createMudRoads } from "./mudroads.js";
 import { createRoadside } from "./roadside.js";
 import { createPost } from "./post.js";
 import { createAudio } from "./audio.js";
@@ -147,6 +148,9 @@ createScenery(scene, renderer, solid[0]).then((s) => {
   net = createRoads(scene, solid.slice(2));
   spots = createPlaces(scene);
   createRoadside(scene, { branchMeshes: solid.slice(2), clearings: spots.clearings });
+  const dirtAt = branches.findIndex((b) => b.type === "dirt");
+  const mud = createMudRoads(scene, { dirtMesh: solid[2 + dirtAt], clearings: spots.clearings });
+  physics.addStatic(mud.meshes.map((mesh) => ({ mesh }))); // العربية تحس بالأخاديد
   cleanJunctions(scene);
   forest = optimizeInstances(scene, spots.clearings);
   forest.solids.push(...spots.solids);

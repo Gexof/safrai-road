@@ -90,7 +90,6 @@ normal = normalize(mix(normal, normalize((viewMatrix * vec4(wave, 0.0)).xyz), wa
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, materialsByType[type]);
     m.receiveShadow = true;
-    scene.add(m);
   };
   if (track) {
     [0.15, 0.35, 0.6, 0.85].forEach((f) => patch(f, "mud"));
