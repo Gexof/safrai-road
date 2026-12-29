@@ -234,9 +234,46 @@ const say = (text) => {
 addEventListener("keyup", (e) => {
   keys[e.code] = false;
 });
+// V: منظر من ورا (3rd person)، وعجلة الماوس تقرّب وتبعّد
+let third = false,
+  zoom = 1,
+  follow = null;
+const orbit = new THREE.Vector3(),
+  focus = new THREE.Vector3(),
+  forward = new THREE.Vector3(),
+  orbitE = new THREE.Euler(0, 0, 0, "YXZ");
+addEventListener("wheel", (e) => {
+  zoom = THREE.MathUtils.clamp(zoom + Math.sign(e.deltaY) * 0.1, 0.6, 2);
+});
+function thirdPerson(dt) {
+  let heading = yaw;
+  if (driving) {
+    // اتجاه العربية، والكاميرا بتلحقه بنعومة
+    forward.set(0, 0, -1).applyQuaternion(car.quaternion);
+    const target = Math.atan2(-forward.x, -forward.z);
+    follow ??= target;
+    follow += Math.atan2(Math.sin(target - follow), Math.cos(target - follow)) * Math.min(1, dt * 4);
+    heading = follow + look;
+    focus.copy(car.position).y += 1.8;
+  } else {
+    follow = null;
+    focus.set(me.x, surface(me.x, me.z) + 1.4, me.z);
+  }
+  orbitE.set(THREE.MathUtils.clamp(pitch - 0.2, -1.2, 0.25), heading, 0);
+  orbit.set(0, 0, (driving ? 8.5 : 4) * zoom).applyEuler(orbitE).add(focus);
+  orbit.y = Math.max(orbit.y, surface(orbit.x, orbit.z) + 0.5); // ما تنزلش تحت الأرض
+  camera.position.copy(orbit);
+  camera.lookAt(focus);
+}
 addEventListener("keydown", (e) => {
   keys[e.code] = true;
   if (e.repeat) return;
+  if (e.code === "KeyV") {
+    third = !third;
+    follow = null;
+    look = 0;
+    pitch = 0;
+  }
   if (e.code === "KeyE") {
     if (driving && near(station.position, 10) && fuel < 99) {
       fuel = 100;
@@ -351,6 +388,14 @@ renderer.setAnimationLoop(() => {
       steer: physics.steer,
       hideWalk: true,
     });
+  }
+  if (third) {
+    // الدراعين بتوع المنظر الداخلي ما يبانوش من بره، والراس ترجع تبان
+    if (hero?.ready) {
+      hero.arms.root.visible = false;
+      if (hero.clip) hero.clip.constant = 1e6;
+    }
+    thirdPerson(dt);
   }
 
   // العصر الذهبي بيعدّي أبطأ عشان تلحق تستمتع بيه
