@@ -1,5 +1,7 @@
 import * as THREE from "three";
 
+import { duffeyBranch } from "./duffeyMap.js";
+
 // ---------- الطرق المتفرعة والنهر ----------
 // كل نقطة [x, z, y] بإحداثيات العالم
 export const branchDefs = [
@@ -13,6 +15,7 @@ export const branchDefs = [
   { type: "asphalt", half: 5, pts: [ // لفة في أول الطريق الساحلي بدل النهاية المقطوعة
     [-77, 1190], [-62, 1248, 3], [0, 1262, 4], [42, 1205, 4], [20, 1110, 4], [-40, 1055, 3.5], [-105, 1000]] },
 ];
+branchDefs.push(duffeyBranch); // طريق Duffey Lake
 // منطقة الصحرا: [المركز x، z، نص القطر الكامل، نهاية الانتقال]
 export const DESERT = [700, 830, 330, 470];
 export function desertAt(x, z) {

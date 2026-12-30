@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { branchDefs, river, mountains, segDist, desertAt, desertHeight, desertRange } from "./network.js";
+import { duffeyHeight } from "./duffeyMap.js";
 const points = [
   [-55, 850],
   [-80, 770],
@@ -40,6 +41,7 @@ function base(wx, wz) {
   const desert = desertAt(wx, wz);
   if (desert > 0) h = THREE.MathUtils.lerp(h, desertHeight(wx, wz), desert);
   h = Math.max(h, desertRange(wx, wz));
+  h = duffeyHeight(wx, wz, h);
   // مجرى النهر: تحت مستوى البحر فالمية تملاه
   const d = segDist(wx, wz, river);
   return d < 34 ? THREE.MathUtils.lerp(Math.min(h, -2.6), h, smooth(9, 34, d)) : h;
