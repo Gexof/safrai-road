@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { branches } from "./world.js";
 import { river, segDist } from "./network.js";
 
-const CELL = 80;
+const CELL = 120;
 const taken = new Set(); // أماكن الفروع: مفيش شجر ولا صخور عليها
 for (const b of branches)
   for (const p of b.path)
@@ -52,7 +52,7 @@ export function optimizeInstances(scene, clearings = []) {
       im.layers.mask = old.layers.mask;
       im.computeBoundingSphere();
       old.parent.add(im);
-      chunks.push({ im, center, total: list.length, shadow: old.castShadow, max: plant ? 160 : 450 });
+      chunks.push({ im, center, total: list.length, shadow: old.castShadow, max: plant ? 130 : old.userData.solid === "rock" ? 320 : 420 });
     }
     old.removeFromParent();
   }

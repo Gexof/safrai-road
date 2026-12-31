@@ -4,6 +4,7 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 import { branches, groundAt } from "./world.js";
 import { segDist } from "./network.js";
 import { duffeyBranch, LAKE, LOOKOUT } from "./duffeyMap.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { materials, bench, cabin, campfire, box, cyl, add, mat } from "./kit.js";
 
 const AUTUMN = true; // false = صيف، شجر الحور أخضر
@@ -236,7 +237,25 @@ function lakeStop(scene, road, solids) {
   }
 }
 
-export function createDuffey(scene) {
+// موديلات الصنوبر والحور (متولّدة بمكتبة ez-tree، رخصة MIT)
+export async function loadTrees() {
+  const loader = new GLTFLoader(), out = {};
+  for (const name of ["pine", "aspen"]) {
+    try {
+      const { scene } = await loader.loadAsync(`/models/${name}.glb`);
+      const parts = [scene.getObjectByName("Trunk"), scene.getObjectByName("Foliage")];
+      for (const p of parts) p.material.map && (p.material.map.anisotropy = 8);
+      parts[1].material.alphaTest = 0.22; // الورق ما يختفيش من بعيد
+      if (name === "aspen") parts[1].material.color.setRGB(1.7, 1.25, 0.25); // أصفر خريف دهبي
+      out[name] = parts;
+    } catch (e) {
+      console.warn("موديل الشجر ما اتحمّلش:", name, e);
+    }
+  }
+  return out;
+}
+
+export function createDuffey(scene, trees = {}) {
   const solids = [];
   const road = branches.find((b) => b.pts === duffeyBranch.pts).path;
   const rows = frames(road);
@@ -355,9 +374,20 @@ export function createDuffey(scene) {
     if (!q) continue;
     pines.push({ x, y: q.y - 0.4, z, r: rand(0, 6.28), s: q.low ? rand(0.25, 0.45) : rand(0.7, 1.45), c: new THREE.Color().setScalar(rand(0.8, 1.25)) });
   }
-  const forestMesh = instances(card.geo, card.mat, pines);
+  // القريب من الطريق موديل حقيقي، والبعيد كروت
+  const near = (p) => trees.pine && paths.some((path) => path.some((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < 32 * 32));
+  const close = pines.filter(near), far = pines.filter((p) => !close.includes(p));
+  const forestMesh = instances(card.geo, card.mat, far);
   forestMesh.userData.solid = "trunk";
   scene.add(forestMesh);
+  if (close.length) {
+    const sized = close.map((p) => ({ ...p, s: p.s * 0.95, c: new THREE.Color().setScalar(rand(0.85, 1.15)) }));
+    trees.pine.forEach((part, i) => {
+      const mesh = instances(part.geometry, part.material, sized);
+      if (i === 0) mesh.userData.solid = "trunk";
+      scene.add(mesh);
+    });
+  }
 
   // شجر الحور الدهبي جوه الـ U (low poly: حوالي ١٠٠ مثلث للشجرة)
   const paint = (geo, hex) => {
@@ -393,9 +423,18 @@ export function createDuffey(scene) {
     const q = vn(x * 0.06, z * 0.06) > 0.38 && spot(x, z);
     if (q) aspens.push({ x, y: q.y - 0.2, z, r: rand(0, 6.28), s: rand(0.6, 1.15) });
   }
-  const trunks = instances(trunkGeo, std(0xd8d2c0), aspens);
-  trunks.userData.solid = "trunk";
-  scene.add(trunks, instances(crown, new THREE.MeshStandardMaterial({ map: leafMap, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }), aspens));
+  if (trees.aspen) {
+    const sized = aspens.map((a) => ({ ...a, s: a.s * 0.82 }));
+    trees.aspen.forEach((part, i) => {
+      const mesh = instances(part.geometry, part.material, sized);
+      if (i === 0) mesh.userData.solid = "trunk";
+      scene.add(mesh);
+    });
+  } else {
+    const trunks = instances(trunkGeo, std(0xd8d2c0), aspens);
+    trunks.userData.solid = "trunk";
+    scene.add(trunks, instances(crown, new THREE.MeshStandardMaterial({ map: leafMap, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 }), aspens));
+  }
 
   // شجيرات وصخور على المنحدرات
   const bushes = [], stones = [];

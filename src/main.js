@@ -23,10 +23,11 @@ import { createControls } from "./controls.js";
 import { createMudRoads } from "./mudroads.js";
 import { createDesert } from "./desert.js";
 import { createRoadside } from "./roadside.js";
+import { snapshot, mergeStatic, throttleReflection, adaptiveResolution } from "./perf.js";
 import { createPost } from "./post.js";
 import { createAudio } from "./audio.js";
 import { createDirt } from "./dirt.js";
-import { createDuffey } from "./duffey.js";
+import { createDuffey, loadTrees } from "./duffey.js";
 import { LOOKOUT } from "./duffeyMap.js";
 import { createVillage } from "./village.js";
 import { VILLAGE_SPAWN } from "./villageMap.js";
@@ -146,7 +147,7 @@ box(station, 0.8, 2, 1, 0xf4f0e6, 0, 1, 0);
 let scenery; // بيتحمّل في الخلفية من غير ما يوقّف اللعبة
 let desert, forest, land, places, net, spots, mood, duffey, village;
 const blocked = new Map(); // شجر وصخور بتمنع المشي
-createScenery(scene, renderer, solid[0]).then((s) => {
+Promise.all([createScenery(scene, renderer, solid[0]), loadTrees()]).then(([s, trees]) => {
   scenery = s;
   land = applyTerrain(solid[0], tracks);
   places = createRegions(scene);
@@ -160,7 +161,7 @@ createScenery(scene, renderer, solid[0]).then((s) => {
   branches.forEach((b, i) => b.type === "sand" && (solid[2 + i].visible = false));
   physics.addStatic(desert.meshes.map((mesh) => ({ mesh })));
   cleanJunctions(scene);
-  duffey = createDuffey(scene); // قبل optimizeInstances عشان الشجر يتقسّم مربعات
+  duffey = createDuffey(scene, trees); // قبل optimizeInstances عشان الشجر يتقسّم مربعات
   village = createVillage(scene);
   forest = optimizeInstances(scene, spots.clearings);
   forest.solids.push(...spots.solids);
@@ -343,6 +344,26 @@ const gfx = createGfx({
 });
 
 const post = createPost(renderer, scene, camera);
+// بعد ما كل حاجة تتحمّل وتتحرك شوية، ندمج الثابت
+let merged, before, readyFrames = 0;
+const tune = adaptiveResolution(renderer, post.composer);
+function optimizeScene() {
+  if (merged || !mood) return;
+  const step = readyFrames++;
+  if (step === 1) {
+    before = snapshot(scene);
+    // الحاجات اللي بتظهر وتختفي حسب المكان تتعلّم عليها
+    const away = { position: new THREE.Vector3(-5000, 0, 5000) };
+    duffey?.update(away);
+    village?.update(away, 1);
+  }
+  if (step === 90) {
+    const exclude = new Set([car, tent, playerBody.root]);
+    merged = mergeStatic(scene, before, exclude);
+    throttleReflection(scene.children.find((o) => o.isWater), camera);
+    before = null;
+  }
+}
 const clock = new THREE.Clock(),
   hudUi = createHud(),
   controls = createControls({ car }),
@@ -500,5 +521,8 @@ renderer.setAnimationLoop(() => {
     time,
     dt,
   });
+  optimizeScene();
+  merged?.update(camera);
+  tune();
   post.render(time, clock.elapsedTime);
 });

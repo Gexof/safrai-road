@@ -74,6 +74,7 @@ export function flutter(m, amount) {
 }
 export const mat = (color, extra) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...extra });
 let cache;
+const clothCache = {};
 export function materials() {
   if (cache) return cache;
   const wood = loader.load("/textures/hardwood2_diffuse.jpg");
@@ -93,7 +94,7 @@ export function materials() {
     stone: rough(0xffffff, canvas("#8d877c", ["#a8a296", "#6f6a61", "#7d776d"], 256, 14, 32), 3),
     plaster: rough(0xffffff, canvas("#d8cbb0", ["#e6dbc3", "#c5b697"]), 2.5),
     roof: rough(0xffffff, canvas("#7a3b2a", ["#8d4a35", "#5f2c1f"], 256, 5, 20), 4, { side: THREE.DoubleSide, roughness: 0.65 }),
-    cloth: (color) => flutter(rough(color, canvas("#d8d8d8", ["#ffffff", "#b4b4b4"], 128, 2, 9), 2, { side: THREE.DoubleSide, roughness: 1 }), 0.035),
+    cloth: (color) => clothCache[color] ??= flutter(rough(color, canvas("#d8d8d8", ["#ffffff", "#b4b4b4"], 128, 2, 9), 2, { side: THREE.DoubleSide, roughness: 1 }), 0.035),
     straw: rough(0xffffff, canvas("#b9913f", ["#e2c06a", "#8a6a2a", "#d4ae54", "#f0d585"], 256, 9), 4, { roughness: 1 }),
     gravel: rough(0xffffff, pebbles(), 2.5),
   });

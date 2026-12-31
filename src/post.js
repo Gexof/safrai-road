@@ -27,7 +27,7 @@ const Grade = {
 
 export function createPost(renderer, scene, camera) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 2 });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.45, 0.92);
@@ -39,6 +39,7 @@ export function createPost(renderer, scene, camera) {
   camera.layers.enable(1);
 
   return {
+    composer,
     render(time) {
       // الدفا أقوى وقت العصر
       const elev = Math.sin(((time - 6) / 12) * Math.PI);
