@@ -68,7 +68,7 @@ function rockMaterial() {
 }
 
 // صنوبرة مرسومة على كرتين متقاطعتين (للبعيد)
-function pineCard() {
+export function pineCard() {
   const c = document.createElement("canvas");
   c.width = 128; c.height = 256;
   const g = c.getContext("2d");
@@ -99,7 +99,7 @@ function pineCard() {
   return { geo, mat };
 }
 
-function mountainWall() {
+export function mountainWall() {
   const NX = 440, NZ = 130, pos = [], ix = [];
   for (let j = 0; j <= NZ; j++)
     for (let i = 0; i <= NX; i++) {
@@ -190,7 +190,7 @@ function instances(geo, material, list, shadow = true) {
 }
 
 // ورق شجيرات
-function leafBush() {
+export function leafBush() {
   const c = document.createElement("canvas");
   c.width = c.height = 128;
   const g = c.getContext("2d");

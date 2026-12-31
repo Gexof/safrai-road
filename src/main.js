@@ -28,6 +28,8 @@ import { createAudio } from "./audio.js";
 import { createDirt } from "./dirt.js";
 import { createDuffey } from "./duffey.js";
 import { LOOKOUT } from "./duffeyMap.js";
+import { createVillage } from "./village.js";
+import { VILLAGE_SPAWN } from "./villageMap.js";
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.localClippingEnabled = true;
@@ -142,7 +144,7 @@ box(station, 0.3, 5, 0.3, 0xdddddd, 3, 2.5, 0);
 box(station, 0.8, 2, 1, 0xf4f0e6, 0, 1, 0);
 
 let scenery; // بيتحمّل في الخلفية من غير ما يوقّف اللعبة
-let desert, forest, land, places, net, spots, mood, duffey;
+let desert, forest, land, places, net, spots, mood, duffey, village;
 const blocked = new Map(); // شجر وصخور بتمنع المشي
 createScenery(scene, renderer, solid[0]).then((s) => {
   scenery = s;
@@ -159,12 +161,14 @@ createScenery(scene, renderer, solid[0]).then((s) => {
   physics.addStatic(desert.meshes.map((mesh) => ({ mesh })));
   cleanJunctions(scene);
   duffey = createDuffey(scene); // قبل optimizeInstances عشان الشجر يتقسّم مربعات
+  village = createVillage(scene);
   forest = optimizeInstances(scene, spots.clearings);
   forest.solids.push(...spots.solids);
   mood = createAtmosphere({ scene, renderer, camera, car });
   forest.solids.push(...net.solids);
   forest.solids.push(...places.solids);
   forest.solids.push(...duffey.solids);
+  forest.solids.push(...village.solids);
   physics.addStatic(forest.solids);
   physics.addStatic(
     (scene.userData.solidMeshes ?? []).map((mesh) => ({ mesh })),
@@ -277,6 +281,12 @@ addEventListener("keydown", (e) => {
     me.set(LOOKOUT.x, 0, LOOKOUT.z);
     yaw = 0;
     pitch = -0.26;
+  }
+  if (e.code === "KeyB" && !driving) {
+    // انتقال سريع للقرية
+    me.set(VILLAGE_SPAWN.x, 0, VILLAGE_SPAWN.z);
+    yaw = -1.1;
+    pitch = 0.05;
   }
   if (e.code === "KeyV") {
     third = !third;
@@ -467,6 +477,7 @@ renderer.setAnimationLoop(() => {
   forest?.update(camera);
   land?.update(camera);
   duffey?.update(camera);
+  village?.update(camera, day);
   places?.update(clock.elapsedTime, day);
   net?.update(clock.elapsedTime, day);
   gfx.update(dt, clock.elapsedTime, day, sunDir);
